@@ -1,4 +1,4 @@
-# Concerto
+# 第一协奏曲 · Concerto One
 
 A multi-agent dispatch console: one place to queue work for a bench of AI
 agents, watch them claim and run it, collect evidence, and accept or reject
