@@ -1,0 +1,17 @@
+[Unit]
+Description=Concerto Console unified backend API (localhost, SSO-gated via nginx)
+After=network.target vnstat.service
+
+[Service]
+WorkingDirectory=/srv/concerto/server
+ExecStart=/usr/bin/python3 /srv/concerto/server/api.py
+Restart=on-failure
+RestartSec=3
+User=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/office /var/lib/concerto-console /srv/share
+
+[Install]
+WantedBy=multi-user.target

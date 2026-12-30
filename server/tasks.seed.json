@@ -1,0 +1,16 @@
+{
+  "updated_at": "2026-01-01 00:00",
+  "tasks": [
+    {
+      "id": "example-task",
+      "title": "Example automation task",
+      "assignee": "Worker",
+      "status": "待验收",
+      "summary": "Seed task showing the dispatch / claim / deliver / accept pipeline.",
+      "evidence_url": "",
+      "evidence_label": "",
+      "tools": ["Concerto"],
+      "updated_at": "2026-01-01 00:00"
+    }
+  ]
+}

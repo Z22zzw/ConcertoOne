@@ -1,0 +1,16 @@
+[Unit]
+Description=Concerto Ensemble Agent Runner (%i)
+After=network-online.target concerto-console-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=%i
+ExecStart=/usr/bin/python3 /srv/concerto/server/connectors/concerto_agent.py --config /home/%i/.config/concerto/agent.json
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

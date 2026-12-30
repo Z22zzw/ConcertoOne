@@ -1,0 +1,56 @@
+name: CI/CD
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: concerto-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Python tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Frontend build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Secret scan
+        run: |
+          ! grep -RInE '(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|BEGIN (RSA |OPENSSH )?PRIVATE KEY)' --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git . || (echo "secret pattern found" && exit 1)
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install SSH deploy key
+        env:
+          DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H 203.0.113.10 >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Deploy to VPS
+        run: bash deploy.sh
+      - name: Health check
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS --max-time 10 https://example.com:8443/healthz; then exit 0; fi
+            sleep 5
+          done
+          echo "health check failed" && exit 1

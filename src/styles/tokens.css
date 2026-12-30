@@ -1,0 +1,50 @@
+:root {
+  /* DESIGN_2.md Gemini tokens */
+  --primary: #9dd2ff;
+  --primary-hover: #8ac6fc;
+  --on-primary: #000000;
+  --link: #0b57d0;
+  --glow: #c2e2fd;
+  --canvas: #faf9f9;
+  --surface: #ffffff;
+  --surface-chip: #f2f0f0;
+  --surface-chip-hover: #e6e4e4;
+  --ink: #1f1f1f;
+  --ink-black: #000000;
+  --ink-muted: #444746;
+  --ink-icon: #727676;
+  --ink-quiet: #737373;
+  --on-image: #ffffff;
+
+  /* Harmonious tonal status colors (zero harsh borders) */
+  --ok: #137333;
+  --ok-dot: #1e8e3e;
+  --ok-bg: #e6f4ea;
+  --warn: #b06000;
+  --warn-dot: #e37400;
+  --warn-bg: #fef7e0;
+  --err: #c5221f;
+  --err-dot: #d93025;
+  --err-bg: #fce8e6;
+  --unk-dot: #b8babc;
+  --rx: #0b57d0;
+  --tx: #8b9094;
+
+  /* Elevation & converged radii (calm, restrained) */
+  --shadow-1: 0 0 20px rgba(0, 0, 0, 0.04);
+  --shadow-2: 0 2px 8px -2px rgba(0, 0, 0, 0.16);
+  --shadow-hover: 0 6px 24px rgba(11, 87, 208, 0.07), 0 0 20px rgba(0, 0, 0, 0.04);
+  --shadow-rail: 8px 0 30px rgba(15, 23, 42, 0.045), 1px 0 0 rgba(15, 23, 42, 0.035);
+
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 20px;
+  --r-full: 9999px;
+
+  --rail-w: 288px;
+  --rail-mini-w: 72px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --sans: 'Google Sans Flex', 'Google Sans', 'Product Sans', 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}

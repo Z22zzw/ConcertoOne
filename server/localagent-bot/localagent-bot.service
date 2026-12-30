@@ -1,0 +1,24 @@
+[Unit]
+Description=云LocalAgent bot (console widget companion, dsh headless brain)
+After=network-online.target dsh.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dsh
+Group=dsh
+WorkingDirectory=/srv/dsh-workspace
+Environment=HOME=/var/lib/dsh
+Environment=DSH_HOME=/var/lib/dsh/.dsh
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 /opt/localagent-bot/bot.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/localagent-bot /var/lib/dsh /srv/dsh-workspace
+
+[Install]
+WantedBy=multi-user.target

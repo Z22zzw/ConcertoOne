@@ -1,0 +1,18 @@
+[Unit]
+Description=Concerto unified backend API (localhost, SSO-gated via nginx)
+After=network.target
+
+[Service]
+EnvironmentFile=-/etc/concerto/concerto.env
+WorkingDirectory={DIR}/server
+ExecStart=/usr/bin/python3 {DIR}/server/api.py
+Restart=on-failure
+RestartSec=3
+User=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths={DATA_DIR} /srv/share /var/lib/office
+
+[Install]
+WantedBy=multi-user.target

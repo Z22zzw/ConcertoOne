@@ -1,0 +1,134 @@
+# Concerto nginx site config (rendered by install.sh)
+server {
+    listen 80;
+    listen [::]:80;
+    server_name {DOMAIN};
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 308 https://$host{HTTPS_PORT_SUFFIX}$request_uri;
+    }
+}
+
+server {
+    {LISTEN_DIRECTIVE}
+    server_name {DOMAIN};
+    {SSL_DIRECTIVES}
+
+    location ^~ /sso/ {
+        proxy_pass http://127.0.0.1:{SSO_PORT}/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header User-Agent $http_user_agent;
+    }
+
+    location = /sso_verify_backend {
+        internal;
+        proxy_pass http://127.0.0.1:{SSO_PORT}/verify;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Cookie $http_cookie;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    # Public onboarding instructions & Bearer-token Agent API (never SSO-gated)
+    location ^~ /join/ {
+        access_log off;
+        proxy_pass http://127.0.0.1:{API_PORT};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        add_header Cache-Control "no-store" always;
+    }
+
+    location = /api/quota/report {
+        client_max_body_size 1k;
+        proxy_pass http://127.0.0.1:{API_PORT};
+    }
+
+    location ^~ /agent-api/ {
+        client_max_body_size 1m;
+        proxy_pass http://127.0.0.1:{API_PORT};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffering off;
+        proxy_read_timeout 75s;
+        add_header Cache-Control "no-store" always;
+    }
+
+    # SSE stream (SSO-gated, buffering disabled)
+    location = /api/stream {
+        auth_request /sso_verify_backend;
+        error_page 401 = @sso_login;
+        proxy_pass http://127.0.0.1:{API_PORT};
+        proxy_set_header Host $host;
+        proxy_set_header Cookie $http_cookie;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+        add_header Cache-Control "no-store" always;
+    }
+
+    # PC bridge heartbeat / event endpoints (worker token gated)
+    location = /api/localagent/heartbeat {
+        client_max_body_size 16k;
+        proxy_pass http://127.0.0.1:{API_PORT};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        add_header Cache-Control "no-store" always;
+    }
+
+    location = /api/localagent/event {
+        client_max_body_size 64k;
+        proxy_pass http://127.0.0.1:{API_PORT};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        add_header Cache-Control "no-store" always;
+    }
+
+    # Maintainer API (SSO-gated + inner cookie verification)
+    location ^~ /api/ {
+        auth_request /sso_verify_backend;
+        error_page 401 = @sso_login;
+        client_max_body_size 256m;
+        proxy_pass http://127.0.0.1:{API_PORT};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        add_header Cache-Control "no-store" always;
+    }
+
+    # Public static icons needed on the SSO login page
+    location ~ ^/(favicon\.svg|favicon\.png|apple-touch-icon\.png)$ {
+        root {DIR}/dist;
+        expires 7d;
+        access_log off;
+    }
+
+    # Frontend SPA (SSO-gated)
+    location / {
+        auth_request /sso_verify_backend;
+        error_page 401 = @sso_login;
+        root {DIR}/dist;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+
+    location @sso_login {
+        return 302 /sso/login?next=$request_uri;
+    }
+}

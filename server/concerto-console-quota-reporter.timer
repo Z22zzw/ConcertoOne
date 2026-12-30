@@ -1,0 +1,9 @@
+[Unit]
+Description=Report Codex percentages every ten minutes
+
+[Timer]
+OnStartupSec=30s
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

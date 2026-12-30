@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+preview.png
+node_modules/
+dist/
+.install-preview/
+
+# Runtime credentials and reports belong outside the checkout
+.env
+*.env
+*.secret
+*.token
+auth.json
+agent.json
+quota-history.jsonl*

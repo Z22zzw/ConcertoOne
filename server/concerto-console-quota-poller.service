@@ -1,0 +1,12 @@
+[Unit]
+Description=Concerto quota snapshot poll
+After=network-online.target concerto-console-api.service
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=-/etc/concerto-console/quota.env
+ExecStart=/usr/bin/python3 /srv/concerto/server/quota_poller.py
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/concerto-console

@@ -1,0 +1,17 @@
+[Unit]
+Description=Sync nginx server-side dsh auth cookie from dsh journal token
+After=network-online.target nginx.service dsh.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /srv/concerto/server/dsh-token-sync.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/etc/nginx/snippets
+
+[Install]
+WantedBy=multi-user.target
